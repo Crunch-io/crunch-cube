@@ -146,28 +146,28 @@ class _BaseCubeCounts(_BaseCubeMeasure):
 
         Chooses between unweighted and weighted counts based on `type`.
         """
-        dimension_type_strings = tuple(
-            (
-                "MR"
-                if dim_type == DT.MR
-                else "ARR" if dim_type in DT.ARRAY_TYPES else "CAT"
-            )
-            for dim_type in cube.dimension_types[-2:]
-        )
-        CubeCountsCls = {
-            ("MR", "MR"): _MrXMrCubeCounts,
-            ("MR", "ARR"): _MrXArrCubeCounts,
-            ("MR", "CAT"): _MrXCatCubeCounts,
-            ("ARR", "MR"): _ArrXMrCubeCounts,
-            ("ARR", "ARR"): _ArrXArrCubeCounts,
-            ("ARR", "CAT"): _ArrXCatCubeCounts,
-            ("CAT", "MR"): _CatXMrCubeCounts,
-            ("CAT", "ARR"): _CatXArrCubeCounts,
-        }.get(dimension_type_strings, _CatXCatCubeCounts)
-
         # --- numeric-array rows need their own pruning semantics when crossed by MR
         if tuple(cube.dimension_types[-2:]) == (DT.NUM_ARRAY, DT.MR):
             CubeCountsCls = _NumArrXMrCubeCounts
+        else:
+            dimension_type_strings = tuple(
+                (
+                    "MR"
+                    if dim_type == DT.MR
+                    else "ARR" if dim_type in DT.ARRAY_TYPES else "CAT"
+                )
+                for dim_type in cube.dimension_types[-2:]
+            )
+            CubeCountsCls = {
+                ("MR", "MR"): _MrXMrCubeCounts,
+                ("MR", "ARR"): _MrXArrCubeCounts,
+                ("MR", "CAT"): _MrXCatCubeCounts,
+                ("ARR", "MR"): _ArrXMrCubeCounts,
+                ("ARR", "ARR"): _ArrXArrCubeCounts,
+                ("ARR", "CAT"): _ArrXCatCubeCounts,
+                ("CAT", "MR"): _CatXMrCubeCounts,
+                ("CAT", "ARR"): _CatXArrCubeCounts,
+            }.get(dimension_type_strings, _CatXCatCubeCounts)
 
         return CubeCountsCls(
             dimensions, counts[cls._slice_idx_expr(cube, slice_idx)], diff_nans
