@@ -146,24 +146,28 @@ class _BaseCubeCounts(_BaseCubeMeasure):
 
         Chooses between unweighted and weighted counts based on `type`.
         """
-        dimension_type_strings = tuple(
-            (
-                "MR"
-                if dim_type == DT.MR
-                else "ARR" if dim_type in DT.ARRAY_TYPES else "CAT"
+        # --- numeric-array rows need their own pruning semantics when crossed by MR
+        if tuple(cube.dimension_types[-2:]) == (DT.NUM_ARRAY, DT.MR):
+            CubeCountsCls = _NumArrXMrCubeCounts
+        else:
+            dimension_type_strings = tuple(
+                (
+                    "MR"
+                    if dim_type == DT.MR
+                    else "ARR" if dim_type in DT.ARRAY_TYPES else "CAT"
+                )
+                for dim_type in cube.dimension_types[-2:]
             )
-            for dim_type in cube.dimension_types[-2:]
-        )
-        CubeCountsCls = {
-            ("MR", "MR"): _MrXMrCubeCounts,
-            ("MR", "ARR"): _MrXArrCubeCounts,
-            ("MR", "CAT"): _MrXCatCubeCounts,
-            ("ARR", "MR"): _ArrXMrCubeCounts,
-            ("ARR", "ARR"): _ArrXArrCubeCounts,
-            ("ARR", "CAT"): _ArrXCatCubeCounts,
-            ("CAT", "MR"): _CatXMrCubeCounts,
-            ("CAT", "ARR"): _CatXArrCubeCounts,
-        }.get(dimension_type_strings, _CatXCatCubeCounts)
+            CubeCountsCls = {
+                ("MR", "MR"): _MrXMrCubeCounts,
+                ("MR", "ARR"): _MrXArrCubeCounts,
+                ("MR", "CAT"): _MrXCatCubeCounts,
+                ("ARR", "MR"): _ArrXMrCubeCounts,
+                ("ARR", "ARR"): _ArrXArrCubeCounts,
+                ("ARR", "CAT"): _ArrXCatCubeCounts,
+                ("CAT", "MR"): _CatXMrCubeCounts,
+                ("CAT", "ARR"): _CatXArrCubeCounts,
+            }.get(dimension_type_strings, _CatXCatCubeCounts)
 
         return CubeCountsCls(
             dimensions, counts[cls._slice_idx_expr(cube, slice_idx)], diff_nans
@@ -476,6 +480,32 @@ class _ArrXMrCubeCounts(_BaseCubeCounts):
         # --- Because column is MR we need to override. We want to sum over the
         # --- selection dimension (dim=2) & the rows (dim=0)
         return np.sum(self._counts, axis=(0, 2))
+
+
+class _NumArrXMrCubeCounts(_ArrXMrCubeCounts):
+    """Counts cube-measure for a slice with rows=NUM_ARRAY & columns=MR dimensions.
+
+    Every cell of a numeric-array x MR matrix (mean, sum, valid-count, ...) is computed
+    over the respondents who *selected* the MR response. So, unlike other array rows,
+    a vector is empty (and prunable) when its selected (valid) counts are all zero, no
+    matter how many respondents did not select the MR response.
+    """
+
+    @lazyproperty
+    def _columns_pruning_base(self):
+        """1D np.float64 ndarray of the sum of the selected counts in each column.
+
+        Used to compute the columns-pruning-mask; not meaningful on its own.
+        """
+        return np.sum(self.counts, axis=0)
+
+    @lazyproperty
+    def _rows_pruning_base(self):
+        """1D np.float64 ndarray of the sum of the selected counts in each row.
+
+        Used to compute the rows-pruning-mask; not meaningful on its own.
+        """
+        return np.sum(self.counts, axis=1)
 
 
 class _CatXArrCubeCounts(_BaseCubeCounts):
