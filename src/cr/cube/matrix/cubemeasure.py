@@ -150,9 +150,7 @@ class _BaseCubeCounts(_BaseCubeMeasure):
             (
                 "MR"
                 if dim_type == DT.MR
-                else "ARR"
-                if dim_type in DT.ARRAY_TYPES
-                else "CAT"
+                else "ARR" if dim_type in DT.ARRAY_TYPES else "CAT"
             )
             for dim_type in cube.dimension_types[-2:]
         )
@@ -166,6 +164,10 @@ class _BaseCubeCounts(_BaseCubeMeasure):
             ("CAT", "MR"): _CatXMrCubeCounts,
             ("CAT", "ARR"): _CatXArrCubeCounts,
         }.get(dimension_type_strings, _CatXCatCubeCounts)
+
+        # --- numeric-array rows need their own pruning semantics when crossed by MR
+        if tuple(cube.dimension_types[-2:]) == (DT.NUM_ARRAY, DT.MR):
+            CubeCountsCls = _NumArrXMrCubeCounts
 
         return CubeCountsCls(
             dimensions, counts[cls._slice_idx_expr(cube, slice_idx)], diff_nans
@@ -475,33 +477,35 @@ class _ArrXMrCubeCounts(_BaseCubeCounts):
 
         Used to compute the columns-pruning-mask; not meaningful on its own.
         """
-        # --- Every cell of a numeric-array x MR matrix (mean, sum, valid-count, ...)
-        # --- is computed over the respondents who *selected* the MR response, so
-        # --- a column is empty when its selected (valid) counts are all zero, no
-        # --- matter how many respondents did not select it.
-        if self._is_numeric_array_rows:
-            return np.sum(self.counts, axis=0)
-        # --- Otherwise the column is MR and we sum over the selection dimension
-        # --- (dim=2) & the rows (dim=0)
+        # --- Because column is MR we need to override. We want to sum over the
+        # --- selection dimension (dim=2) & the rows (dim=0)
         return np.sum(self._counts, axis=(0, 2))
 
+
+class _NumArrXMrCubeCounts(_ArrXMrCubeCounts):
+    """Counts cube-measure for a slice with rows=NUM_ARRAY & columns=MR dimensions.
+
+    Every cell of a numeric-array x MR matrix (mean, sum, valid-count, ...) is computed
+    over the respondents who *selected* the MR response. So, unlike other array rows,
+    a vector is empty (and prunable) when its selected (valid) counts are all zero, no
+    matter how many respondents did not select the MR response.
+    """
+
     @lazyproperty
-    def _is_numeric_array_rows(self):
-        """True when the rows dimension of this slice is a numeric array."""
-        return self._dimensions[0].dimension_type == DT.NUM_ARRAY
+    def _columns_pruning_base(self):
+        """1D np.float64 ndarray of the sum of the selected counts in each column.
+
+        Used to compute the columns-pruning-mask; not meaningful on its own.
+        """
+        return np.sum(self.counts, axis=0)
 
     @lazyproperty
     def _rows_pruning_base(self):
-        """1D bool np.ndarray of the sum of the column-bases for cells in a column.
+        """1D np.float64 ndarray of the sum of the selected counts in each row.
 
         Used to compute the rows-pruning-mask; not meaningful on its own.
         """
-        # --- As for columns, a numeric-array row (subvariable) is empty when it has
-        # --- no selected (valid) counts in any of the MR columns.
-        if self._is_numeric_array_rows:
-            return np.sum(self.counts, axis=1)
-        # --- Otherwise selected & not-selected both contribute (as in the base class)
-        return np.sum(self.row_bases, axis=1)
+        return np.sum(self.counts, axis=1)
 
 
 class _CatXArrCubeCounts(_BaseCubeCounts):

@@ -47,6 +47,7 @@ from cr.cube.matrix.cubemeasure import (
     _MrXMrCubeStdDev,
     _MrXMrCubeSums,
     _MrXMrUnconditionalCubeCounts,
+    _NumArrXMrCubeCounts,
 )
 
 from ...unitutil import class_mock, instance_mock, method_mock, property_mock
@@ -125,7 +126,8 @@ class Test_BaseCubeCounts:
             ((DT.MR, DT.CAT), _MrXCatCubeCounts),
             ((DT.CAT, DT.MR), _CatXMrCubeCounts),
             ((DT.CAT, DT.CAT), _CatXCatCubeCounts),
-            ((DT.NUM_ARRAY, DT.MR), _ArrXMrCubeCounts),
+            ((DT.NUM_ARRAY, DT.MR), _NumArrXMrCubeCounts),
+            ((DT.CA_SUBVAR, DT.MR), _ArrXMrCubeCounts),
             ((DT.NUM_ARRAY, DT.CAT), _ArrXCatCubeCounts),
             ((DT.CA_CAT, DT.CA_SUBVAR), _CatXArrCubeCounts),
             ((DT.MR, DT.CA_SUBVAR), _MrXArrCubeCounts),
@@ -434,9 +436,8 @@ class Test_ArrXMrCubeCounts:
             )
         )
 
-    def test_it_provides_the_columns_pruning_base_to_help(self, request, raw_counts):
-        dimensions = self._dimensions(request, DT.CA_SUBVAR)
-        cube_counts = _ArrXMrCubeCounts(dimensions, raw_counts, None)
+    def test_it_provides_the_columns_pruning_base_to_help(self, raw_counts):
+        cube_counts = _ArrXMrCubeCounts(None, raw_counts, None)
 
         assert cube_counts._columns_pruning_base == pytest.approx(
             np.array(
@@ -446,52 +447,12 @@ class Test_ArrXMrCubeCounts:
             )
         )
 
-    def test_it_provides_the_rows_pruning_base_to_help(self, request, raw_counts):
-        dimensions = self._dimensions(request, DT.CA_SUBVAR)
-        cube_counts = _ArrXMrCubeCounts(dimensions, raw_counts, None)
+    def test_it_provides_the_rows_pruning_base_to_help(self, raw_counts):
+        cube_counts = _ArrXMrCubeCounts(None, raw_counts, None)
 
         assert cube_counts._rows_pruning_base == pytest.approx(np.array([20.4, 23.7]))
 
-    def test_it_uses_only_selected_counts_to_prune_num_array_columns(self, request):
-        dimensions = self._dimensions(request, DT.NUM_ARRAY)
-        raw_counts = np.array(
-            [
-                # -- sel / not --
-                [[1.0, 3.0], [0.0, 4.0], [3.0, 5.0]],  # -- row 0 --
-                [[4.0, 1.0], [0.0, 2.0], [0.0, 3.0]],  # -- row 1 --
-            ]
-        )
-        cube_counts = _ArrXMrCubeCounts(dimensions, raw_counts, None)
-
-        # --- col 1 has no selected (valid) counts in any row, so it is empty even
-        # --- though respondents who did not select it have values
-        assert cube_counts._columns_pruning_base == pytest.approx([5.0, 0.0, 3.0])
-        assert cube_counts.columns_pruning_mask.tolist() == [False, True, False]
-
-    def test_it_uses_only_selected_counts_to_prune_num_array_rows(self, request):
-        dimensions = self._dimensions(request, DT.NUM_ARRAY)
-        raw_counts = np.array(
-            [
-                # -- sel / not --
-                [[1.0, 3.0], [2.0, 4.0], [3.0, 5.0]],  # -- row 0 --
-                [[0.0, 1.0], [0.0, 2.0], [0.0, 3.0]],  # -- row 1 --
-            ]
-        )
-        cube_counts = _ArrXMrCubeCounts(dimensions, raw_counts, None)
-
-        # --- row 1 has no selected (valid) counts in any column, so it is empty
-        assert cube_counts._rows_pruning_base == pytest.approx([6.0, 0.0])
-        assert cube_counts.rows_pruning_mask.tolist() == [False, True]
-
     # fixtures -------------------------------------------------------
-
-    @staticmethod
-    def _dimensions(request, rows_dimension_type):
-        """(rows, columns) Dimension mocks, rows of `rows_dimension_type` x MR."""
-        return (
-            instance_mock(request, Dimension, dimension_type=rows_dimension_type),
-            instance_mock(request, Dimension, dimension_type=DT.MR),
-        )
 
     @pytest.fixture
     def raw_counts(self):
@@ -511,6 +472,39 @@ class Test_ArrXMrCubeCounts:
                 ],
             ]
         )
+
+
+class Test_NumArrXMrCubeCounts:
+    """Unit test suite for `cr.cube.matrix.cubemeasure._NumArrXMrCubeCounts`."""
+
+    def test_it_uses_only_selected_counts_to_prune_columns(self):
+        raw_counts = np.array(
+            [
+                # -- sel / not --
+                [[1.0, 3.0], [0.0, 4.0], [3.0, 5.0]],  # -- row 0 --
+                [[4.0, 1.0], [0.0, 2.0], [0.0, 3.0]],  # -- row 1 --
+            ]
+        )
+        cube_counts = _NumArrXMrCubeCounts(None, raw_counts, None)
+
+        # --- col 1 has no selected (valid) counts in any row, so it is empty even
+        # --- though respondents who did not select it have values
+        assert cube_counts._columns_pruning_base == pytest.approx([5.0, 0.0, 3.0])
+        assert cube_counts.columns_pruning_mask.tolist() == [False, True, False]
+
+    def test_it_uses_only_selected_counts_to_prune_rows(self):
+        raw_counts = np.array(
+            [
+                # -- sel / not --
+                [[1.0, 3.0], [2.0, 4.0], [3.0, 5.0]],  # -- row 0 --
+                [[0.0, 1.0], [0.0, 2.0], [0.0, 3.0]],  # -- row 1 --
+            ]
+        )
+        cube_counts = _NumArrXMrCubeCounts(None, raw_counts, None)
+
+        # --- row 1 has no selected (valid) counts in any column, so it is empty
+        assert cube_counts._rows_pruning_base == pytest.approx([6.0, 0.0])
+        assert cube_counts.rows_pruning_mask.tolist() == [False, True]
 
 
 class Test_CatXArrCubeCounts:
