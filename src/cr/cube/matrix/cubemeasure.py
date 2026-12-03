@@ -150,7 +150,9 @@ class _BaseCubeCounts(_BaseCubeMeasure):
             (
                 "MR"
                 if dim_type == DT.MR
-                else "ARR" if dim_type in DT.ARRAY_TYPES else "CAT"
+                else "ARR"
+                if dim_type in DT.ARRAY_TYPES
+                else "CAT"
             )
             for dim_type in cube.dimension_types[-2:]
         )
@@ -473,9 +475,33 @@ class _ArrXMrCubeCounts(_BaseCubeCounts):
 
         Used to compute the columns-pruning-mask; not meaningful on its own.
         """
-        # --- Because column is MR we need to override. We want to sum over the
-        # --- selection dimension (dim=2) & the rows (dim=0)
+        # --- Every cell of a numeric-array x MR matrix (mean, sum, valid-count, ...)
+        # --- is computed over the respondents who *selected* the MR response, so
+        # --- a column is empty when its selected (valid) counts are all zero, no
+        # --- matter how many respondents did not select it.
+        if self._is_numeric_array_rows:
+            return np.sum(self.counts, axis=0)
+        # --- Otherwise the column is MR and we sum over the selection dimension
+        # --- (dim=2) & the rows (dim=0)
         return np.sum(self._counts, axis=(0, 2))
+
+    @lazyproperty
+    def _is_numeric_array_rows(self):
+        """True when the rows dimension of this slice is a numeric array."""
+        return self._dimensions[0].dimension_type == DT.NUM_ARRAY
+
+    @lazyproperty
+    def _rows_pruning_base(self):
+        """1D bool np.ndarray of the sum of the column-bases for cells in a column.
+
+        Used to compute the rows-pruning-mask; not meaningful on its own.
+        """
+        # --- As for columns, a numeric-array row (subvariable) is empty when it has
+        # --- no selected (valid) counts in any of the MR columns.
+        if self._is_numeric_array_rows:
+            return np.sum(self.counts, axis=1)
+        # --- Otherwise selected & not-selected both contribute (as in the base class)
+        return np.sum(self.row_bases, axis=1)
 
 
 class _CatXArrCubeCounts(_BaseCubeCounts):

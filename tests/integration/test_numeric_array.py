@@ -2,6 +2,8 @@
 
 """Integration-test suite for numeric-arrays."""
 
+import copy
+
 import numpy as np
 import pytest
 
@@ -126,6 +128,57 @@ class TestNumericArrays:
         assert slice_.columns_base == pytest.approx(
             np.array([[38, 14, 6, 18, 38], [38, 14, 6, 18, 38]])
         )
+
+    def test_it_prunes_num_array_x_mr_vectors_with_no_selected_valid_counts(self):
+        cube_dict = copy.deepcopy(NA.NUM_ARR_MEANS_X_MR)
+        measures = cube_dict["result"]["measures"]
+        # --- measure data is laid out as (MR subvar, MR selection, num-array subvar).
+        # --- Nobody who *selected* MR S2 (idxs 6, 7) has a valid numeric value, while
+        # --- respondents who did *not* select it (idxs 8, 9) still do.
+        for idx in (6, 7):
+            measures["valid_count_unweighted"]["data"][idx] = 0
+            measures["mean"]["data"][idx] = {"?": -8}
+        transforms = {
+            "rows_dimension": {"prune": True},
+            "columns_dimension": {"prune": True},
+        }
+
+        unpruned = Cube(copy.deepcopy(cube_dict)).partitions[0]
+        slice_ = Cube(cube_dict, transforms=transforms).partitions[0]
+
+        # --- without pruning, the S2 column is there but has no values ---
+        labels = unpruned.column_labels.tolist()
+        assert len(labels) == 5
+        assert np.isnan(unpruned.means[:, 1]).all()
+        # --- with pruning, the empty S2 column is removed ---
+        assert slice_.column_labels.tolist() == [labels[i] for i in (0, 2, 3, 4)]
+        assert slice_.means == pytest.approx(
+            np.array(
+                [
+                    [4.5526316, 4.3333333, 4.4444444, 4.5526316],
+                    [3.7105263, 3.8333333, 3.5555556, 3.7105263],
+                ]
+            )
+        )
+
+    def test_it_prunes_num_array_x_mr_rows_with_no_selected_valid_counts(self):
+        cube_dict = copy.deepcopy(NA.NUM_ARR_MEANS_X_MR)
+        measures = cube_dict["result"]["measures"]
+        # --- The 2nd num-array subvar has no valid values among the respondents who
+        # --- selected any of the MR subvars (idx 6 * mr + 1), but has values among
+        # --- those who didn't.
+        for mr_idx in range(5):
+            idx = mr_idx * 6 + 1
+            measures["valid_count_unweighted"]["data"][idx] = 0
+            measures["mean"]["data"][idx] = {"?": -8}
+        transforms = {"rows_dimension": {"prune": True}}
+
+        unpruned = Cube(copy.deepcopy(cube_dict)).partitions[0]
+        slice_ = Cube(cube_dict, transforms=transforms).partitions[0]
+
+        assert len(unpruned.row_labels) == 2
+        assert len(slice_.row_labels) == 1
+        assert slice_.row_labels.tolist() == unpruned.row_labels.tolist()[:1]
 
     def test_it_provides_means_for_numeric_array_with_no_grouping(self):
         """Test means on no-dimensions measure of numeric array."""
