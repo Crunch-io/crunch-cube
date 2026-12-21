@@ -52,6 +52,19 @@ or
 
     python setup.py develop
 
+### Contributing
+
+Release notes are generated from the merged pull requests, so please:
+
+- give your PR a title that reads well as a changelog line, for example
+  `Fix pruning of empty numeric-array x MR vectors`;
+- add **one label** to your PR: `bug`, `enhancement`, `documentation`,
+  `maintenance`, `breaking-change`, or `skip-changelog` (to leave it out of the
+  notes). Unlabelled PRs end up under "Other changes".
+
+See [RELEASING.md](https://github.com/Crunch-io/crunch-cube/blob/master/RELEASING.md)
+for how releases are made.
+
 ### Running tests
 
 To setup and run tests, you will need to install `cr.cube` as well as testing
