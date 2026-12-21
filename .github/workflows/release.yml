@@ -26,6 +26,9 @@ jobs:
   build:
     name: Build sdist and wheel
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # lets the CI gate below read workflow runs
     steps:
       - name: Validate tag name
         run: |
@@ -40,6 +43,34 @@ jobs:
           ref: refs/tags/${{ env.RELEASE_TAG }}
           # setuptools-scm needs the tag history to compute the version
           fetch-depth: 0
+
+      # Refuse to release a commit whose own CI (a push to master or the tag push)
+      # has not passed. Waits up to 30 minutes for a run that is still in progress.
+      - name: Require a successful CI run on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          echo "Waiting for a successful CI run on $sha"
+          for attempt in $(seq 1 60); do
+            runs="$(gh run list --workflow ci.yml --commit "$sha" --limit 20 --json status,conclusion,event)"
+            ok="$(jq '[.[] | select(.event == "push" and .conclusion == "success")] | length' <<<"$runs")"
+            pending="$(jq '[.[] | select(.event == "push" and .status != "completed")] | length' <<<"$runs")"
+            if [ "$ok" -gt 0 ]; then
+              echo "CI passed on $sha"
+              exit 0
+            fi
+            if [ "$pending" -eq 0 ]; then
+              echo "::error::No successful CI run found for $sha. Fix CI on that commit before releasing."
+              exit 1
+            fi
+            echo "CI still running ($pending run(s)); checking again in 30s (attempt $attempt/60)"
+            sleep 30
+          done
+          echo "::error::Timed out waiting for CI on $sha"
+          exit 1
 
       - name: Install build tool "uv"
         uses: astral-sh/setup-uv@v5

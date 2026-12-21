@@ -2,7 +2,7 @@ MAKE   = make
 PYTHON = python
 SETUP  = $(PYTHON) ./setup.py
 
-.PHONY: clean cleandocs coverage dist docs opendocs unit-coverage upload
+.PHONY: clean cleandocs coverage dist docs opendocs unit-coverage
 
 help:
 	@echo "Usage: \`make <target>' where <target> is one or more of"
@@ -13,7 +13,6 @@ help:
 	@echo "  opendocs       open local HTML documentation in browser"
 	@echo "  dist           generate source and wheel distribution into dist/"
 	@echo "  unit-coverage  report unit test coverage"
-	@echo "  upload         upload distribution to PyPI"
 
 clean:
 	find . -type f -name \*.pyc -exec rm {} \;
@@ -38,8 +37,3 @@ opendocs:
 
 unit-coverage:
 	py.test --cov-report term-missing --cov=src tests/unit
-
-upload:
-	rm -rf dist/
-	$(SETUP) sdist bdist_wheel
-	twine upload dist/*

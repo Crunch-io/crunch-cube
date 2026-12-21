@@ -185,6 +185,9 @@ not trigger the workflow until published.
 1. **build** (`ubuntu-latest`)
    - Rejects tag names that do not match `vX.Y.Z` with an optional `a|b|rc` suffix.
    - Checks out the tag with full history (setuptools-scm needs it).
+   - Requires at least one successful CI run (`ci.yml`, push event) on the tagged
+     commit, so a commit with red or missing CI cannot be released. It waits up to
+     30 minutes if CI is still running, for example right after pushing the tag.
    - Builds sdist and wheel once with `uv build`.
    - Fails if the built filenames do not carry exactly the tag's version, or if
      `dist/` holds anything other than one sdist and one wheel.
@@ -211,7 +214,9 @@ The same files are published everywhere; nothing is rebuilt per target.
 ### Failure and re-run
 
 - `build` fails: nothing is published. Fix the cause and re-run (a tag mismatch
-  means the release must be recreated from a corrected tag).
+  means the release must be recreated from a corrected tag). If the CI gate failed,
+  fix CI on that commit first; pull-request CI runs do not count, only the push run
+  on `master` or on the tag.
 - `pypi` fails: nothing reaches Nexus. Re-run the failed jobs; already-uploaded files
   are skipped.
 - `nexus` fails part-way: some Nexus repositories may already hold the version.
