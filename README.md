@@ -88,65 +88,7 @@ Please visit <https://crunch-cube.readthedocs.io/en/latest> for the API referenc
 
 ## Changes
 
-### 3.3.12
-
-- Fix pruning for numeric arrays
-
-### 3.3.10
-
-- Add a new Column Proportions Diff Measure
-
-### 3.3.9
-
-- Build released version with Python 3.11
-
-### 3.3.8
-
-- Use native namespace packages for cr instead of deprecated pkg_resources / pkgutil
-
-### 3.3.7
-
-- Rebuild
-
-
-### 3.3.6
-
-- Rebuild
-
-### 3.3.5
-
-- Fix bug in `_Strand.table_base` and `_Strand.table_missing` for MRs.
-
-### 3.3.4
-
-- Fix bug in `_Slice.rows_disaggregated_missing_unweighted_counts` for Numeric Array
-  grouped by categorical
-- Fix bug in `_Strand.table_base_scalar` and `_Strand.table_base_range` when a variable
-  is entirely missing.
-
-### 3.3.3
-
-- Add information about missing values to partitions:
-    - `_Nub`: `.table_missing`
-    - `_Strand`: `.table_missing`, `.disaggregated_missing_unweighted_counts`,
-      `.disaggregated_missing_labels`, & `.disaggregated_missing_element_ids`
-    - `_Slice`: `.rows_disaggregated_missing_unweighted_counts`,
-      `.rows_disaggregated_missing_labels`, `.rows_disaggregated_missing_element_ids`
-      `.columns_disaggregated_missing_unweighted_counts`,
-      `.columns_disaggregated_missing_labels`, &
-      `.columns_disaggregated_missing_element_ids`
-
-### 3.3.2
-
-- Bug fix column numeric ranges for _Slice
-
-### 3.3.1
-
-- Add numeric ranges
-
-### 3.2.1
-
-- Fix translate_element_id when is is None
-
-
-For a complete list of changes see [history](https://github.com/Crunch-io/crunch-cube/blob/master/HISTORY.md).
+Release notes for every version are published on
+[GitHub Releases](https://github.com/Crunch-io/crunch-cube/releases).
+Changes up to version 3.3.12 are in
+[HISTORY.md](https://github.com/Crunch-io/crunch-cube/blob/master/HISTORY.md).

@@ -36,6 +36,9 @@ setup(
     long_description=readme,
     long_description_content_type="text/markdown",
     url="https://github.com/Crunch-io/crunch-cube/",
+    project_urls={
+        "Changelog": "https://github.com/Crunch-io/crunch-cube/releases",
+    },
     classifiers=[
         "Programming Language :: Python",
         "Topic :: Software Development :: Libraries :: Python Modules",

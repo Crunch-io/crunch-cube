@@ -1,5 +1,13 @@
 # History of Changes
 
+> This file is no longer updated. Release notes for versions after 3.3.12 are
+> published on [GitHub Releases](https://github.com/Crunch-io/crunch-cube/releases)
+> and are generated from the merged pull requests.
+
+### 3.3.12
+
+- Fix pruning for numeric arrays
+
 ### 3.3.10
 
 - Add a new Column Proportions Diff Measure
