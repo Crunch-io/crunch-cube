@@ -2,7 +2,6 @@
 # coding: utf-8
 
 import os
-import re
 
 from setuptools import setup
 
@@ -21,14 +20,11 @@ def ascii_bytes_from(path, *paths):
 
 # read required text from files
 thisdir = os.path.dirname(__file__)
-init_py = ascii_bytes_from(thisdir, "src", "cr", "cube", "__init__.py")
 readme = ascii_bytes_from(thisdir, "README.md")
 
-# Read the version from cr.cube.__version__ without importing the package
-# (and thus attempting to import packages it depends on that may not be
-# installed yet). This allows users to check installed version with
-# `python -c 'from cr.cube import __version__; print(__version__)`
-version = re.search('__version__ = "([^"]+)"', init_py).group(1)
+# The version is not declared here: setuptools-scm derives it from the git tag
+# (see [tool.setuptools_scm] in pyproject.toml). Users can check the installed
+# version with `python -c 'from cr.cube import __version__; print(__version__)'`
 
 install_requires = ["scipy", "tabulate"]
 
@@ -36,7 +32,6 @@ test_requires = ["pytest", "pytest-cov", "mock", "coverage"]
 
 setup(
     name="cr_cube",
-    version=version,
     description="Crunch.io Cube library",
     long_description=readme,
     long_description_content_type="text/markdown",

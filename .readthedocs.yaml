@@ -24,3 +24,6 @@ formats:
 python:
   install:
     - requirements: requirements-rtd.txt
+    # install the package itself so docs/source/conf.py can read its version
+    - method: pip
+      path: .

@@ -17,25 +17,10 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 
 import datetime
-import os
-import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path("..", "..", "src").resolve()))
-
-
-def ascii_bytes_from(path, *paths):
-    """
-    Return the ASCII characters in the file specified by *path* and *paths*.
-    The file path is determined by concatenating *path* and any members of
-    *paths* with a directory separator in between.
-    """
-    file_path = os.path.join(path, *paths)
-    with open(file_path) as f:
-        ascii_bytes = f.read()
-    return ascii_bytes
-
 
 # -- General configuration ------------------------------------------------
 
@@ -64,10 +49,9 @@ project = "Crunch Cube"
 copyright = "2021, Crunch.io"
 author = "Crunch.io"
 
-# Get the currenct version of cr.cube
-thisdir = os.path.dirname(__file__)
-init_py = ascii_bytes_from(thisdir, "..", "..", "src", "cr", "cube", "__init__.py")
-version = re.search('__version__ = "([^"]+)"', init_py).group(1)
+# Get the current version of cr.cube. It is derived from the git tag at build
+# time (setuptools-scm) and read back from the installed package metadata.
+from cr.cube import __version__ as version  # noqa: E402
 
 # The full version, including alpha/beta/rc tags.
 release = version
