@@ -7,4 +7,4 @@ from cr.cube.scalar import MeansScalar
 
 class Test_MeansScalar:
     def test_it_knows_its_ndim(self):
-        assert MeansScalar(None, None).ndim == 0
+        assert MeansScalar(None).ndim == 0

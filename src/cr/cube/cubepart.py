@@ -2822,4 +2822,4 @@ class _Nub(CubePartition):
     @lazyproperty
     def _scalar(self):
         """The pre-transforms data-array for this slice."""
-        return MeansScalar(self._cube.means, self._cube.unweighted_counts)
+        return MeansScalar(self._cube.means)
