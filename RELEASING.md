@@ -8,13 +8,73 @@ the same files to PyPI and to the private Nexus. No version-bump commit is neede
 
 ## How to release
 
+The examples use `v3.4.0`; replace it with the version you are releasing.
+Pre-releases use PEP 440 suffixes: `v3.4.0rc1`, `v3.4.0a1`, `v3.4.0b1`.
+
 1. Make sure `HISTORY.md` describes the changes and is merged to `master`.
-2. Create the release on GitHub (**Releases → Draft a new release**), choosing
-   **Create new tag on publish** with a tag named `vX.Y.Z` (for example `v3.4.0`)
-   targeting `master`, or select an existing tag. Pre-releases use PEP 440
-   suffixes: `v3.4.0rc1`, `v3.4.0a1`, `v3.4.0b1`.
-3. Click **Publish release**. The `Release cr.cube` workflow starts.
-4. Check the workflow run: all three jobs (`build`, `pypi`, `nexus`) must be green.
+2. Update your local `master` and check the latest tag, so you pick the next version:
+
+   ```bash
+   git checkout master
+   git pull origin master
+   git fetch --tags
+   git tag --sort=-v:refname | head -3
+   ```
+
+3. Create the tag on the commit you want to release (the tip of `master`) and push it.
+   An annotated tag is preferred; a lightweight tag also works.
+
+   ```bash
+   git tag -a v3.4.0 -m "v3.4.0"
+   git push origin v3.4.0
+   ```
+
+   Pushing the tag runs CI but does not release anything.
+
+4. Create the GitHub release from the tag. This is what starts the release workflow.
+
+   ```bash
+   gh release create v3.4.0 --verify-tag --title "v3.4.0" --generate-notes
+   ```
+
+   Add `--prerelease` for `a`/`b`/`rc` versions. `--verify-tag` aborts if the tag was
+   not pushed. In the web UI the same step is **Releases → Draft a new release →
+   Choose a tag → Publish release**.
+
+5. Watch the `Release cr.cube` workflow; all three jobs (`build`, `pypi`, `nexus`)
+   must be green.
+
+   ```bash
+   gh run watch "$(gh run list --workflow release.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+   ```
+
+6. Confirm the published version, for example
+   `pip install --no-cache-dir cr_cube==3.4.0` in a clean environment.
+
+Shortcut: `gh release create v3.4.0 --target master --title "v3.4.0" --generate-notes`
+creates the tag on GitHub and the release in one step, so steps 3 and 4 are not
+needed. Use it only when `master` is exactly the commit you want to release.
+
+### Fixing a wrong tag
+
+Only before the release is published (nothing is on PyPI or Nexus yet):
+
+```bash
+git tag -d v3.4.0                 # delete locally
+git push origin :refs/tags/v3.4.0 # delete on GitHub
+```
+
+Then recreate the tag on the right commit. Once a release has been published to PyPI,
+the version cannot be reused: release a new patch version instead.
+
+### Re-running a failed release
+
+```bash
+gh workflow run release.yml -f tag=v3.4.0
+```
+
+(Or **Actions → Release cr.cube → Run workflow** and enter the tag.) The workflow file
+must already be on `master` for this to work.
 
 ## Spec
 
