@@ -38,8 +38,8 @@ Pre-releases use PEP 440 suffixes: `v3.4.0rc1`, `v3.4.0a1`, `v3.4.0b1`.
    ```
 
    Add `--prerelease` for `a`/`b`/`rc` versions. `--verify-tag` aborts if the tag was
-   not pushed. In the web UI the same step is **Releases → Draft a new release →
-   Choose a tag → Publish release**.
+   not pushed. The same step on the website is described in
+   [Using the GitHub website](#using-the-github-website).
 
 5. Watch the `Release cr.cube` workflow; all three jobs (`build`, `pypi`, `nexus`)
    must be green.
@@ -54,6 +54,61 @@ Pre-releases use PEP 440 suffixes: `v3.4.0rc1`, `v3.4.0a1`, `v3.4.0b1`.
 Shortcut: `gh release create v3.4.0 --target master --title "v3.4.0" --generate-notes`
 creates the tag on GitHub and the release in one step, so steps 3 and 4 are not
 needed. Use it only when `master` is exactly the commit you want to release.
+
+### Using the GitHub website
+
+The website does the same as the commands above, with one difference: it can create
+the tag for you when you publish the release, so you do not need a local `git tag`
+or `git push`.
+
+**Release from a new tag (the usual case)**
+
+1. Merge the `HISTORY.md` update to `master` (pull request as usual).
+2. Open the repository on GitHub and go to **Releases** (right-hand sidebar of the
+   **Code** tab, or `https://github.com/Crunch-io/crunch-cube/releases`). The top
+   entry shows the latest version, so you know the next one to use.
+3. Click **Draft a new release**.
+4. Open the **Choose a tag** dropdown, type the new tag (for example `v3.4.0`) and
+   select **Create new tag: v3.4.0 on publish**. The tag name must be `vX.Y.Z`,
+   optionally with an `a`, `b` or `rc` suffix; anything else makes the workflow fail
+   at its first step.
+5. Set **Target** to `master` (the tag will be created on its latest commit).
+6. Enter the **Release title** (the tag name, `v3.4.0`) and click **Generate release
+   notes**, then edit the notes if needed.
+7. For an `a`/`b`/`rc` version tick **Set as a pre-release**. For a normal release
+   leave **Set as the latest release** ticked.
+8. Click **Publish release**. Do not use **Save draft**: a draft does not start the
+   workflow until it is published.
+
+**Release from a tag that already exists** (for example one pushed with
+`git push origin v3.4.0`)
+
+Follow the same steps, but in step 4 pick the existing tag from the dropdown. The
+**Target** field is then not used.
+
+**Watch the release**
+
+1. Go to the **Actions** tab and open the latest **Release cr.cube** run (it starts
+   within a few seconds of publishing).
+2. All three jobs, `build`, `pypi` and `nexus`, must be green. Click a job to read
+   its log; a red `build` job usually means a wrong tag name or a version mismatch.
+3. Check the new version appears on the project's PyPI page.
+
+**Re-run a failed release**
+
+- Re-run only the failed jobs: open the failed run and click **Re-run failed jobs**
+  (top right). This is the right choice when `pypi` or `nexus` failed.
+- Or start a new run for an existing tag: **Actions → Release cr.cube → Run
+  workflow**, keep the branch as `master`, type the tag (for example `v3.4.0`) in
+  the **tag** box and click **Run workflow**. The workflow file must already be on
+  `master`.
+
+**Fix a wrong release**
+
+On the **Releases** page, open the release and use the delete (trash) button to
+remove the release. This does not delete the tag; deleting a tag is easiest with
+the git commands in the next section. Do this only if nothing was published to PyPI
+or Nexus yet; otherwise release a new patch version.
 
 ### Fixing a wrong tag
 
