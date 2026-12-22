@@ -16,11 +16,9 @@ class MinBaseSizeMask:
     unweighted base values and the shape of the underlying slice.
     """
 
-    def __init__(self, slice_, size, hs_dims=None, prune=False):
+    def __init__(self, slice_, size):
         self._slice = slice_
         self._size = size
-        self._hs_dims = hs_dims
-        self._prune = prune
 
     @lazyproperty
     def column_mask(self):

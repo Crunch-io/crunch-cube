@@ -8,9 +8,8 @@ from cr.cube.util import lazyproperty
 class MeansScalar:
     """Represents slices with means (and no counts)."""
 
-    def __init__(self, means, unweighted_counts):
+    def __init__(self, means):
         self._means = means
-        self._unweighted_counts = unweighted_counts
 
     @lazyproperty
     def means(self):
