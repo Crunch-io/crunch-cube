@@ -1,0 +1,8 @@
+[build-system]
+requires = ["setuptools>=64", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools_scm]
+# The package version is the git tag (v3.4.0 -> 3.4.0). Nothing in the source
+# tree holds the version, so a release needs no version-bump commit.
+fallback_version = "0+unknown"
