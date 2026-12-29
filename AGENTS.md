@@ -16,6 +16,13 @@ Taken from CI (`.github/workflows/ci.yml`), `release.yml` and `tox.ini`. Run fro
 
 CI runs `tox -e formatter`, `tox -e lint`, `tox -e typechecker` and `tox`. It pins `flake8==5.0.4` and `mypy==1.11`.
 
+## Engineering Principles
+
+Write code as if we will maintain it for years. Prefer clear, cohesive implementations over the quickest local patch, solve root causes, and leave the surrounding code easier to understand.
+Think about features end to end before changing them. As relevant, trace the public API from the cube JSON through parsing, dimensions and measures to the returned arrays, including typing, error behavior, backwards compatibility and performance.
+A feature is complete when its implementation, tests, documentation, error messages, and release note tell the same coherent story. Cover important edge cases and the user-visible behavior, not only the happy-path implementation.
+Before finishing, review the diff from both a user's and a maintainer's perspective: does it fit existing design, is its behavior unsurprising, and would we be happy to support it long term?
+
 ## Conventions
 
 - Language and runtime versions: Python 3.9 to 3.12 (CI matrix).
@@ -83,4 +90,4 @@ Mode: `human-merge` (also set in `.crunch/agent.yml`).
 
 Adds to `crunch-definition-of-done`:
 
-- Tests are added or updated.
+- Add tests for behaviour changes and keep affected code covered.
