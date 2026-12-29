@@ -22,6 +22,8 @@ CI runs `tox -e formatter`, `tox -e lint`, `tox -e typechecker` and `tox`. It pi
 - Code style: `black` for formatting, `flake8` for lint.
 - Layout: library code in `src/cr/cube/`; tests in `tests/unit/` and `tests/integration/`, with data in `tests/fixtures/` and `tests/expectations/`.
 - Branch names: start with the Jira key, for example `AT-1234-short-description`.
+- Worktrees: one per branch, in `../crunch-cube.worktrees/<branch>`, created with `git worktree add`. Never switch a checkout's branch to start other work.
+- Each worktree has its own virtual environment. An editable install points at one worktree only, so do not share one.
 - Commit messages: `KEY-1234: what changed`.
 - Pull requests: target `master` and follow `.github/pull_request_template.md`.
 - Pull request title: it becomes a line in the release notes, so write it as one.

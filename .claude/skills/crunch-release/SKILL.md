@@ -15,7 +15,9 @@ Requested version: $ARGUMENTS
 
 ## 1. Check the starting point
 
-Run these and stop at the first problem:
+Release from the worktree that has `master` checked out (`git worktree list`). Never switch another worktree to `master`; if none has it, ask before adding one.
+
+Run these in that worktree and stop at the first problem:
 
 - `git status --porcelain` is empty.
 - `git fetch origin --tags`, then the current branch is `master` and `HEAD` equals `origin/master`. Do not switch or pull without asking.
