@@ -29,6 +29,35 @@ CI runs `tox -e formatter`, `tox -e lint`, `tox -e typechecker` and `tox`. It pi
 - Pull request title: it becomes a line in the release notes, so write it as one.
 - Pull request label: exactly one of `bug`, `enhancement`, `documentation`, `maintenance`, `breaking-change` or `skip-changelog`.
 
+The next three sections and the type, string and path rules apply to new and changed code. Do not rewrite existing code only to match them.
+
+- All function signatures require type hints
+- f-strings for formatting
+- `pathlib.Path` not `os.path`
+
+## Type Hints
+
+- Python 3.9 must work: use `X | None` only in files that start with `from __future__ import annotations`; elsewhere use `Optional[X]`
+- `list[str]` not `List[str]`
+- `TypedDict` for complex dict shapes
+- `Protocol` for structural typing
+
+## Testing
+
+- pytest
+- `test_{what}_{condition}_{expected}` naming
+- Assert specific values
+- Mock at system boundaries
+- Coverage must stay at 100%: `pytest --cov=src --cov-report=term-missing`
+
+## What to Avoid
+
+- Relative imports
+- print() for logging (use logging module)
+- Mutable default arguments
+- Bare except clauses
+- time.sleep() in tests
+
 ## Landmines
 
 - `check-manifest` fails if a tracked file is neither in the source distribution nor listed under `[check-manifest]` in `setup.cfg`.
