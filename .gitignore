@@ -117,3 +117,8 @@ ENV/
 
 # .DS_Store
 .DS_Store
+
+# Working files for the feature in progress; the kept copy goes in .crunch/specs/
+/SPEC.md
+/SPEC-*.md
+/tasks/
