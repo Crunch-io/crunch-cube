@@ -30,7 +30,8 @@ Before finishing, review the diff from both a user's and a maintainer's perspect
 - Layout: library code in `src/cr/cube/`; tests in `tests/unit/` and `tests/integration/`, with data in `tests/fixtures/` and `tests/expectations/`.
 - Branch names: start with the Jira key, for example `AT-1234-short-description`.
 - Worktrees: one per branch, in `../crunch-cube.worktrees/<branch>`, created with `git worktree add`. Never switch a checkout's branch to start other work.
-- Each worktree has its own virtual environment. An editable install points at one worktree only, so do not share one.
+- Each worktree has its own virtual environment, created by `bash .crunch/setup-worktree.sh`. An editable install points at one worktree only, so do not share one.
+- In a worktree, run the commands above with its environment active: `source .venv/bin/activate && <command>`.
 - Commit messages: `KEY-1234: what changed`.
 - AI attribution: off. `.claude/settings.json` sets `attribution.commit` and `attribution.pr` to empty strings on purpose, so Claude Code adds no `Co-Authored-By` line to commits and no footer to pull requests. Do not add them by hand.
 - Pull requests: target `master` and follow `.github/pull_request_template.md`.
