@@ -1,0 +1,10 @@
+# Read by hooks and CI. Keep it small; commands live in CLAUDE.md.
+#
+# delivery_mode:
+#   human-merge      a person reviews and merges by hand; the agent stops at a pull request
+#   automated-merge  other software merges; the agent stops at a pull request and does not
+#                    add merge-trigger labels or comments unless a person asks
+#   advisory         the agent reads and reports only; no edits, commits or pull requests
+# The agent never merges pull requests or enables auto-merge.
+delivery_mode: human-merge
+language: python
