@@ -45,7 +45,7 @@ Mode: `human-merge` (also set in `.crunch/agent.yml`).
 - How releases happen: see [RELEASING.md](RELEASING.md). A person tags `master` with `vX.Y.Z` and publishes a GitHub release from that tag. A tag alone releases nothing.
 - `release.yml` then requires a successful CI push run on that commit, builds once, and publishes to TestPyPI, PyPI and the Nexus `production`, `unstable`, `devel` and `stable` repositories.
 - A version published to PyPI cannot be replaced; fix it with a new patch version.
-- The agent stops at a pull request with passing checks. It never merges, enables auto-merge, tags, releases or deploys.
+- The agent stops at a pull request with passing checks. It never merges, enables auto-merge, tags, releases or deploys. The one exception: when a person types `/crunch-release`, it tags and publishes a release after they confirm the version.
 
 ## Definition of done overrides
 
