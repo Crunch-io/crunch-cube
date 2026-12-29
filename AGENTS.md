@@ -25,6 +25,7 @@ CI runs `tox -e formatter`, `tox -e lint`, `tox -e typechecker` and `tox`. It pi
 - Worktrees: one per branch, in `../crunch-cube.worktrees/<branch>`, created with `git worktree add`. Never switch a checkout's branch to start other work.
 - Each worktree has its own virtual environment. An editable install points at one worktree only, so do not share one.
 - Commit messages: `KEY-1234: what changed`.
+- AI attribution: off. `.claude/settings.json` sets `attribution.commit` and `attribution.pr` to empty strings on purpose, so Claude Code adds no `Co-Authored-By` line to commits and no footer to pull requests. Do not add them by hand.
 - Pull requests: target `master` and follow `.github/pull_request_template.md`.
 - Pull request title: it becomes a line in the release notes, so write it as one.
 - Pull request label: exactly one of `bug`, `enhancement`, `documentation`, `maintenance`, `breaking-change` or `skip-changelog`.
