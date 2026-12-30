@@ -5,56 +5,100 @@
 ![Documentation Status](https://readthedocs.org/projects/crunch-cube/badge/?version=latest)
 
 ---
-Open Source Python implementation of the API for working with CrunchCubes
+
+`cr.cube` is an open source Python library that turns Crunch cube JSON responses
+into table-like numpy results.
 
 ## Introduction
 
-This package contains the implementation of the CrunchCube API. It is used to
-extract useful information from CrunchCube responses (we'll refer to them as
-_cubes_ in the subsequent text). _Cubes_ are obtained from the _Crunch.io_
-platform, as JSON responses to the specific _queries_ created by the user.
-These queries specify which data the user wants to extract from the Crunch.io
-system. The most common usage is to obtain the following:
+A _cube_ is the JSON response the [Crunch.io](https://crunch.io) platform returns
+for an analysis query. It contains many internal details that an end user does
+not need. This library handles them and gives you the relevant data, mostly as
+`numpy` arrays, including:
 
-- Cross correlation between different variable
-- Margins of the cross tab _cube_
-- Proportions of the cross tab _cube_ (e.g. proportions of each single element to the entire sample size)
-- Percentages
-
-When the data is obtained from the Crunch.io platform, it needs to be
-interpreted to the form that's convenient for a user. The actual shape of the
-_cube_ JSON contains many internal details, which are not of essence to the
-end-user (but are still necessary for proper _cube_ functionality).
-
-The job of this library is to provide a convenient API that handles those
-intricacies, and enables the user to quickly and easily obtain (extract) the
-relevant data from the _cube_. Such data is best represented in a table-like
-format. For this reason, the most of the API functions return some form of the
-`ndarray` type, from the `numpy` package. Each function is explained in greater
-detail, uner its own section, under the API subsection of this document.
+- cross-tabulations of one or more variables
+- margins and bases
+- proportions and percentages
+- statistics such as scale means, z-scores and p-values
 
 ## Installation
 
-The `cr-cube` package can be installed by using the `pip install`:
-
     pip install cr-cube
 
-### For developers
+CI tests Python 3.9 to 3.12.
 
-For development mode, `cr.cube` needs to be installed from the local checkout
-of the `crunch-cube` repository. It is strongly advised to use `virtualenv`.
-Assuming you've created and activated a virtual environment `venv`, navigate
-to the top-level folder of the repo, on the local file system, and run:
+## Usage
 
-    pip install -e .
+Get the cube JSON from Crunch (for example with pycrunch, rcrunch or scrunch),
+load it into a `dict`, and pass it to `Cube`:
 
-or
+    >>> from cr.cube.cube import Cube
 
-    python setup.py develop
+    >>> cube = Cube(cube_response)
+    >>> cube
+    Cube(name='v4', dimension_types='CAT x CAT')
 
-### Contributing
+A cube has one or more _partitions_, which hold the results you would show as a
+table. A two-dimensional cube like this one has a single slice:
 
-Release notes are generated from the merged pull requests, so please:
+    >>> slice_ = cube.partitions[0]
+    >>> slice_.row_labels
+    array(['B', 'C'], dtype='<U1')
+    >>> slice_.column_labels
+    array(['C', 'E'], dtype='<U1')
+    >>> slice_.counts
+    array([[5., 2.],
+           [5., 3.]])
+    >>> slice_.column_proportions
+    array([[0.5, 0.4],
+           [0.5, 0.6]])
+    >>> slice_.rows_margin
+    array([7., 8.])
+
+Use `CubeSet` for analyses that are made of more than one cube response.
+
+## API documentation
+
+See <https://crunch-cube.readthedocs.io/en/latest> for the API reference.
+
+## Development
+
+Install from a local checkout, inside a virtual environment:
+
+    pip install -e '.[testing]'
+
+Run the tests from the repository root:
+
+    pytest
+
+Coverage must stay at 100%:
+
+    pytest --cov=src --cov-report=term-missing
+
+CI also checks formatting, linting and types. To run the same checks:
+
+    pip install tox
+    tox -e formatter
+    tox -e lint
+    tox -e typechecker
+
+### Code graph (optional)
+
+The repository is set up to use graphify, a knowledge
+graph of the code that helps you and coding agents find your way around it.
+
+    uv tool install graphifyy
+
+If `graphify-out/graph.json` does not exist, run `/graphify .` in Claude Code to
+build it. Then ask it questions, or refresh it after changing code:
+
+    graphify query "how does a cube become a slice?"
+    graphify update .
+
+## Contributing
+
+Pull requests target `master`. Release notes are generated from merged pull
+requests, so please:
 
 - give your PR a title that reads well as a changelog line, for example
   `Fix pruning of empty numeric-array x MR vectors`;
@@ -64,40 +108,6 @@ Release notes are generated from the merged pull requests, so please:
 
 See [RELEASING.md](https://github.com/Crunch-io/crunch-cube/blob/master/RELEASING.md)
 for how releases are made.
-
-### Running tests
-
-To setup and run tests, you will need to install `cr.cube` as well as testing
-dependencies. To do this, from the root directory, simply run:
-
-    pip install -e .[testing]
-
-And then tests can be run using `py.test` in the root directory:
-
-    pytest
-
-## Usage
-
-After the `cr.cube` package has been successfully installed, the usage is as
-simple as:
-
-    >>> from cr.cube.cube import Cube
-
-    >>> ### Obtain the crunch cube JSON payload using app.crunch.io, pycrunch, rcrunch or scrunch
-    >>> ### And store it in the 'cube_JSON_response' variable
-
-    >>> cube = Cube(cube_JSON_response)
-    >>> print(cube)
-    Cube(name='MyCube', dimension_types='CAT x CAT')
-    >>> cube.counts
-    np.array([[1169, 547],
-              [1473, 1261]])
-
-## Complete API Doc
-
-Please visit <https://crunch-cube.readthedocs.io/en/latest> for the API reference.
-
----
 
 ## Changes
 

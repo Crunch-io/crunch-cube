@@ -1,0 +1,5 @@
+language.inc=python
+query_budget=2000
+query_depth=2
+demote_docs=true
+viz_node_limit=2000
